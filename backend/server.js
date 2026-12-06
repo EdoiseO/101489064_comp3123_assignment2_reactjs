@@ -1,6 +1,8 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const helmet = require('helmet');
+const cors = require('cors');
+const pictureRoutes = require('./routes/pictureRoutes');
 const { rateLimit } = require('express-rate-limit');
 const { randomUUID } = require('node:crypto');
 const settings = require('./config/settings');
@@ -18,6 +20,14 @@ const app = express();
 app.set('trust proxy', settings.trustProxyHops);
 app.disable('x-powered-by');
 app.use(helmet());
+const frontendOrigin = process.env.CORS_ORIGIN || 'http://localhost:4173';
+if (new URL(frontendOrigin).origin !== frontendOrigin) throw Error('CORS_ORIGIN must contain one exact origin');
+app.use(cors({
+  origin: (origin, done) => done(null, origin === frontendOrigin),
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type'],
+  exposedHeaders: ['Retry-After', 'X-Request-ID']
+}));
 app.use((req, res, next) => {
   req.requestId = randomUUID();
   req.log = log;
@@ -60,7 +70,7 @@ app.get('/', (req, res) => {
 });
 
 // Exported apps also need a connection when hosted. The connection is reused.
-app.use(['/api', '/health'], async (req, res, next) => {
+app.use(['/api', '/health', '/uploads'], async (req, res, next) => {
   await connectDatabase();
   next();
 });
@@ -76,6 +86,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/v1/user', userRoutes);
 app.use('/api/v1/emp', employeeRoutes);
+app.use('/uploads', pictureRoutes);
 
 app.use((req, res, next) => {
   next(new ApiError(404, 'ROUTE_NOT_FOUND', 'Route not found'));

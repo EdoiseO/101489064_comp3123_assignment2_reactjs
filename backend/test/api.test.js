@@ -14,10 +14,10 @@ const { connectDatabase } = require('../config/database');
 const User = require('../models/User');
 const Employee = require('../models/Employee');
 const secret = randomBytes(48).toString('hex');
-const logDir = fs.mkdtempSync(path.join(os.tmpdir(), 'assignment1-test-logs-'));
+const logDir = fs.mkdtempSync(path.join(os.tmpdir(), 'assignment2-test-logs-'));
 let mongo, server, base, tokenA, tokenB, userA, userB, employeeA, employeeB;
-const accountA = { username: 'test_user_a', email: 'user-a@example.test', password: 'DemoOnlyA2026!' };
-const accountB = { username: 'test_user_b', email: 'user-b@example.test', password: 'DemoOnlyB2026!' };
+const accountA = { username: 'test_user_a', email: 'user-a@example.test', password: 'Aa1' + randomBytes(18).toString('hex') };
+const accountB = { username: 'test_user_b', email: 'user-b@example.test', password: 'Bb2' + randomBytes(18).toString('hex') };
 const employee = { first_name: 'Sample', last_name: 'Employee', email: 'employee@example.test', position: 'Developer', salary: 65000, date_of_joining: '2026-10-16', department: 'Engineering' };
 const projectDirectory = path.join(__dirname, '..');
 

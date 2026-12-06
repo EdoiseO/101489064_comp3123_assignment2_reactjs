@@ -1,4 +1,5 @@
 const express = require('express');
+const receivePicture = require('../middleware/picture');
 const validate = require('../middleware/validate');
 const schemas = require('../validators/schemas');
 const authenticate = require('../middleware/authenticate');
@@ -14,9 +15,11 @@ router.use(authenticate);
 router.get('/employees', validate(schemas.emptyQuery, 'query'), controller.list);
 router.post('/employees',
   validate(schemas.emptyQuery, 'query'),
+  receivePicture,
   validate(schemas.employee),
   controller.create
 );
+router.get('/employees/search', validate(schemas.search, 'query'), controller.search);
 router.get('/employees/:eid',
   validate(schemas.emptyQuery, 'query'),
   validate(schemas.idParams, 'params'),
@@ -25,6 +28,7 @@ router.get('/employees/:eid',
 router.put('/employees/:eid',
   validate(schemas.emptyQuery, 'query'),
   validate(schemas.idParams, 'params'),
+  receivePicture,
   validate(schemas.employee),
   controller.update
 );

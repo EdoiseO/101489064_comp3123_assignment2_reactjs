@@ -22,7 +22,7 @@ const employee = z.strictObject({
   last_name: text,
   email,
   position: text,
-  salary: z.number().finite().positive().max(1000000000),
+  salary: z.number().finite().min(0.01).max(1000000000),
   date_of_joining: date,
   department: text
 });
@@ -30,4 +30,6 @@ const employeeId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'Employee ID must be a 
 const idParams = z.strictObject({ eid: employeeId });
 const emptyQuery = z.strictObject({});
 const deleteQuery = z.strictObject({ eid: employeeId });
-module.exports = { signup, login, employee, employeeId, idParams, emptyQuery, deleteQuery };
+const search = z.strictObject({ department: text.optional(), position: text.optional() })
+  .refine(query => Boolean(query.department || query.position), "Enter a department or position.");
+module.exports = { search, signup, login, employee, employeeId, idParams, emptyQuery, deleteQuery };

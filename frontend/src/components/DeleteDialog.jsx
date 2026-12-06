@@ -8,8 +8,12 @@ export default function DeleteDialog({ employee, onClose, onDeleted }) {
   const [error, setError] = useState('')
   useEffect(() => {
     const dialog = ref.current
+    const opener = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      if (opener?.isConnected) opener.focus()
+    }
   }, [])
   async function confirm() {
     setBusy(true)

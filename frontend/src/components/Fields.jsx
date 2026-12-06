@@ -20,11 +20,12 @@ export function Field({ label, error, hint, ...props }) {
   )
 }
 
-export function Notice({ children, kind = 'error' }) {
+export function Notice({ children, kind = 'error', id }) {
   if (!children) return null
   return (
     <div
       className={'notice ' + kind}
+      id={id}
       role={kind === 'error' ? 'alert' : 'status'}
     >
       {children}

@@ -81,7 +81,11 @@ export function describeError(error) {
   }
   if (error.response.status === 403)
     return 'This employee belongs to another account. Return to your directory.'
-  if (error.response.status === 404) return 'This record could not be found.'
+  if (
+    error.response.status === 404 ||
+    problem.details?.some((d) => d.field === 'eid')
+  )
+    return 'This record could not be found.'
   if (problem.details?.length)
     return problem.details
       .map((d) => (names[d.field] || d.field) + ' — ' + d.message)

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getPicture } from '../api/client'
 
-export default function Portrait({ employee, large = false }) {
+export default function Portrait({ employee, large = false, label }) {
   const [image, setImage] = useState(null)
   const path = employee.profile_picture
   useEffect(() => {
@@ -31,8 +31,9 @@ export default function Portrait({ employee, large = false }) {
   return (
     <span
       className={'portrait tone-' + tone + (large ? ' large' : '')}
-      aria-label={'Picture for ' + employee.first_name}
-      role="img"
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      role={label ? 'img' : undefined}
     >
       {path && image?.path === path ? (
         <img src={image.url} alt="" />

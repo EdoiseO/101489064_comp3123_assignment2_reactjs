@@ -146,7 +146,15 @@ export default function EmployeeForm({ employee }) {
                 alt="Selected picture preview"
               />
             ) : (
-              <Portrait employee={employee || values} large />
+              <Portrait
+                employee={employee || values}
+                large
+                label={
+                  employee?.profile_picture
+                    ? 'Current profile picture'
+                    : 'No picture selected'
+                }
+              />
             )}
             <div>
               <label className="file-label" htmlFor="picture">
@@ -157,7 +165,10 @@ export default function EmployeeForm({ employee }) {
                 id="picture"
                 type="file"
                 ref={fileInput}
-                aria-describedby="picture-help"
+                aria-invalid={fileError ? true : undefined}
+                aria-describedby={
+                  fileError ? 'picture-help picture-error' : 'picture-help'
+                }
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => selectFile(e.target.files[0])}
               />
@@ -178,7 +189,7 @@ export default function EmployeeForm({ employee }) {
               )}
             </div>
           </div>
-          <Notice>{fileError}</Notice>
+          <Notice id="picture-error">{fileError}</Notice>
         </div>
         <div className="form-section">
           <h2>Employee information</h2>

@@ -278,7 +278,9 @@ test('photo create, protected read, replacement and deletion stay consistent on 
   const upload = (method, url, form) => fetch(base + url, {
     method, headers: { Authorization: 'Bearer ' + tokenA }, body: form
   });
-  const created = await upload('POST', endpoint, formWith(png, 'image/png', 'portrait.png'));
+  const atLimit = Buffer.alloc(2 * 1024 * 1024);
+  png.copy(atLimit);
+  const created = await upload('POST', endpoint, formWith(atLimit, 'image/png', 'portrait.png'));
   assert.equal(created.status, 201);
   const first = (await created.json()).data.employee;
   const savedName = url => path.join(process.env.UPLOAD_DIR, path.basename(url));

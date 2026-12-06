@@ -15,7 +15,7 @@ docker compose up --build -d --wait
 node scripts/seed.mjs
 ~~~
 
-3. Open [Roster](http://localhost:4173). Sign in with either username and password from the generated **marking-accounts.json** in the repository root. The hand-in includes a private copy of that file for repeatable marking. User A starts with four employees and user B with two. The seed command is safe to repeat.
+3. Open [Roster](http://localhost:4173). Compose starts all four services. The optional seed command creates two demo directories for marking. Sign in with either username and password from **marking-accounts.json**. User A starts with four employees and user B with two. You can also create a new account through the signup screen.
 4. The [health check](http://localhost:4180/health) reports database connectivity. Open the [read-only Mongo Express viewer](http://localhost:4181) with username **viewer** and the generated **VIEWER_PASSWORD** in the root environment file. Choose the **comp3123_assignment2** database.
 5. Run **docker compose down** to stop the stack. Named volumes persist the records, photos and logs across restarts.
 
@@ -89,7 +89,7 @@ From the repository root, after starting the stack:
 postman collection run postman/EmployeeDirectory.postman_collection.json --working-dir .
 ~~~
 
-Alternatively, import the collection in Postman and set the repository root as its working directory so the runner finds **postman/fixtures/profile.png** and **not-a-picture.txt**. The runner creates two temporary synthetic accounts. Test tokens and passwords are generated during that run. It checks account creation, login, CRUD, case-insensitive search, empty results, upload validation, ownership in both directions and service health. It removes its sample employee records. The two marking directories are independent.
+Alternatively, import the collection in Postman and set the repository root as its working directory. The **postman/fixtures** directory contains a sample PNG, an oversized synthetic PNG and a plain-text file. The runner creates two synthetic accounts with fresh passwords. It checks account creation, login, CRUD, search, owner-only photo access, upload limits, photo replacement and removal, ownership in both directions and service health. It removes its sample employee records. The two marking directories are independent.
 
 To run the backend tests, install dependencies with **npm ci** in backend and run **npm test**. The suite uses a disposable MongoDB process. Its first run may download a MongoDB binary. MONGOMS_SYSTEM_BINARY can point to an existing compatible binary. The separate hand-in evidence covers browser interactions, rejected inputs, MongoDB, Postman and Docker verification.
 
@@ -99,4 +99,4 @@ The API writes JSON Lines to **logs/app.jsonl**. Entries include timestamps, req
 
 This is a local Docker deployment for grading. The database and uploads use local Docker volumes. An operator would need separate production authentication for the database, TLS, backups and durable shared image storage for public hosting. The local Mongo viewer binds to loopback.
 
-The backend builds on the student's [Assignment 1 API](https://github.com/EdoiseO/101489064_COMP3123_Assignment1/tree/45c507609e48a53c0fe958bb60e53cd7389ef4cc). The [instructor’s Assignment 2 brief](https://priteshs-organization.gitbook.io/comp-3123-assignment-ii-frontend-12/assignment) defines the features and permits referenced AI assistance. OpenAI Codex assisted with the Assignment 2 implementation, test automation, documentation and evidence preparation. Further review details appear in the submission declaration.
+The backend extends the [Assignment 1 API](https://github.com/EdoiseO/101489064_COMP3123_Assignment1/tree/45c507609e48a53c0fe958bb60e53cd7389ef4cc). The [instructor’s Assignment 2 brief](https://priteshs-organization.gitbook.io/comp-3123-assignment-ii-frontend-12/assignment) defines the features and permits referenced AI assistance. On December 6, 2026, OpenAI Codex generated the Assignment 2 React UI, API extensions, Docker setup, tests, documentation and evidence from the running app. Anthropic Claude reviewed the source against both course rubrics and proposed a cleanup patch. Codex applied and tested selected changes to record loading, validation, keyboard access and photo tests. The submission declaration records these contributions.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import useRouteNotice from '../useRouteNotice'
 import { describeError, getEmployee } from '../api/client'
 import EmployeeForm from '../components/EmployeeForm'
 import Portrait from '../components/Portrait'
@@ -34,7 +35,7 @@ function LoadRecord({ children }) {
         <Notice>{failure.text}</Notice>
       </section>
     )
-  if (record?._id !== id)
+  if (record?._id !== id.toLowerCase())
     return (
       <p className="wrap" role="status">
         Loading employee…
@@ -53,8 +54,8 @@ export function EditEmployee() {
   )
 }
 export function EmployeeDetails() {
-  const location = useLocation(),
-    navigate = useNavigate()
+  const navigate = useNavigate()
+  const [notice] = useRouteNotice()
   const [deleting, setDeleting] = useState(false)
   return (
     <LoadRecord>
@@ -63,7 +64,7 @@ export function EmployeeDetails() {
           <Link className="back-link" to="/employees">
             ← Employee directory
           </Link>
-          <Notice kind="success">{location.state?.notice}</Notice>
+          <Notice kind="success">{notice}</Notice>
           <div className="panel profile">
             <div className="profile-header">
               <div className="profile-lead">

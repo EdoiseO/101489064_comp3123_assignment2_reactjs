@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import useRouteNotice from '../useRouteNotice'
 import { describeError, getEmployees } from '../api/client'
 import { Field, fullName, Notice } from '../components/Fields'
 import Portrait from '../components/Portrait'
 import DeleteDialog from '../components/DeleteDialog'
 
 export default function EmployeeList() {
-  const [params, setParams] = useSearchParams(),
-    location = useLocation()
+  const [params, setParams] = useSearchParams()
   const department = params.get('department') || '',
     position = params.get('position') || ''
   const [draft, setDraft] = useState({ department, position })
   const [rows, setRows] = useState([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState('')
-  const [notice, setNotice] = useState(location.state?.notice || ''),
-    [deleting, setDeleting] = useState(null)
+  const [notice, setNotice] = useRouteNotice()
+  const [deleting, setDeleting] = useState(null)
   const [version, setVersion] = useState(0)
   useEffect(() => {
     setDraft({ department, position })
@@ -100,11 +100,11 @@ export default function EmployeeList() {
       <div className="panel directory-panel">
         <div className="panel-head">
           <h2>{filtered ? 'Search results' : 'All employees'}</h2>
-          {!loading && !error && (
-            <span className="count" aria-live="polite">
-              {rows.length} {rows.length === 1 ? 'employee' : 'employees'}
-            </span>
-          )}
+          <span className="count" role="status">
+            {!loading &&
+              !error &&
+              rows.length + (rows.length === 1 ? ' employee' : ' employees')}
+          </span>
         </div>
         {loading ? (
           <p className="empty" role="status">

@@ -69,7 +69,7 @@ app.get('/', (req, res) => {
   res.json({ message: 'COMP3123 Assignment 2 employee API', health: '/health' });
 });
 
-// Exported apps also need a connection when hosted. The connection is reused.
+// Reuse the database connection for API and photo requests.
 app.use(['/api', '/uploads'], async (req, res, next) => {
   await connectDatabase();
   next();
@@ -125,5 +125,4 @@ if (require.main === module) {
   });
 }
 
-// CommonJS Express entry point supported by Vercel.
 module.exports = app;

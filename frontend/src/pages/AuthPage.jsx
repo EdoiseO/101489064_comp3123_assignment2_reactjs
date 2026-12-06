@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { describeError, login, signup } from '../api/client'
 import { saveSession } from '../api/session'
+import useRouteNotice from '../useRouteNotice'
 import { Field, Notice } from '../components/Fields'
 
 export default function AuthPage({ registering = false }) {
@@ -15,11 +16,10 @@ export default function AuthPage({ registering = false }) {
   const [errors, setErrors] = useState({}),
     [problem, setProblem] = useState(''),
     [busy, setBusy] = useState(false)
-  const [notice] = useState(() =>
-    sessionStorage.getItem('roster.expired')
-      ? 'Your session ended. Sign in again to continue.'
-      : location.state?.notice
-  )
+  const [routeNotice] = useRouteNotice()
+  const notice = sessionStorage.getItem('roster.expired')
+    ? 'Your session ended. Sign in again to continue.'
+    : routeNotice
   const bind = (key) => ({
     name: key,
     value: values[key],
@@ -42,10 +42,14 @@ export default function AuthPage({ registering = false }) {
     if (
       !registering &&
       name.includes('@') &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name)
+      (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) || name.length > 254)
     )
       issues.username = 'Enter a valid email address.'
-    if (registering && !/^[a-z0-9_-]{3,30}$/i.test(name))
+    if (
+      name &&
+      (registering || !name.includes('@')) &&
+      !/^[a-z0-9_-]{3,30}$/i.test(name)
+    )
       issues.username = 'Use 3–30 letters, numbers, hyphens or underscores.'
     if (
       registering &&
@@ -53,10 +57,13 @@ export default function AuthPage({ registering = false }) {
     )
       issues.email = 'Enter a valid email address.'
     if (!values.password) issues.password = 'Enter your password.'
+    const passwordBytes = new TextEncoder().encode(values.password).length
+    if (passwordBytes > 72)
+      issues.password = 'Use a password of 72 bytes or fewer.'
     if (
       registering &&
       (values.password.length < 8 ||
-        new TextEncoder().encode(values.password).length > 72 ||
+        passwordBytes > 72 ||
         !/[A-Z]/.test(values.password) ||
         !/[a-z]/.test(values.password) ||
         !/\d/.test(values.password))

@@ -296,6 +296,53 @@
             }
           ],
           "response": []
+        },
+        {
+          "name": "Wrong password",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/user/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "login"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"run_{{run}}_a\",\n  \"password\": \"{{testPassword}}-wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Credentials rejected\", () => pm.expect(result.error.code).to.eql(\"INVALID_CREDENTIALS\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },
@@ -520,6 +567,141 @@
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
                   "const result = pm.response.json();",
                   "pm.test(\"Unsupported upload rejected\", () => pm.expect(result.error.code).to.eql(\"IMAGE_TYPE\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Reject an oversized PNG",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Morgan",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Sample",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "a-{{run}}@example.test",
+                  "type": "text"
+                },
+                {
+                  "key": "position",
+                  "value": "Design Engineer",
+                  "type": "text"
+                },
+                {
+                  "key": "department",
+                  "value": "Studio",
+                  "type": "text"
+                },
+                {
+                  "key": "salary",
+                  "value": "76000",
+                  "type": "text"
+                },
+                {
+                  "key": "date_of_joining",
+                  "value": "2026-11-02",
+                  "type": "text"
+                },
+                {
+                  "key": "profile_picture",
+                  "type": "file",
+                  "src": "postman/fixtures/oversized.png",
+                  "contentType": "image/png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 413\", () => pm.response.to.have.status(413));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Size limit explained\", () => pm.expect(result.error.code).to.eql(\"IMAGE_SIZE\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Reject an invalid salary",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Morgan\",\n  \"last_name\": \"Sample\",\n  \"email\": \"a-{{run}}@example.test\",\n  \"position\": \"Design Engineer\",\n  \"department\": \"Studio\",\n  \"salary\": -20,\n  \"date_of_joining\": \"2026-11-02\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Validation explained\", () => pm.expect(result.error.code).to.eql(\"VALIDATION_ERROR\"));"
                 ]
               }
             }
@@ -975,7 +1157,8 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const result = pm.response.json();",
-                  "pm.test(\"Correct employee\", () => pm.expect(result.data.employee._id).to.eql(pm.collectionVariables.get(\"eidA\")));"
+                  "pm.test(\"Correct employee\", () => pm.expect(result.data.employee._id).to.eql(pm.collectionVariables.get(\"eidA\")));",
+                  "pm.collectionVariables.set(\"firstPhoto\", result.data.employee.profile_picture.split(\"/\").pop());"
                 ]
               }
             }
@@ -1061,7 +1244,147 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const result = pm.response.json();",
                   "pm.test(\"Updated position saved\", () => pm.expect(result.data.employee.position).to.eql(\"Senior Design Engineer\"));",
-                  "console.log(JSON.stringify({position:result.data.employee.position,picture:result.data.employee.profile_picture}));"
+                  "console.log(JSON.stringify({position:result.data.employee.position,picture:result.data.employee.profile_picture}));",
+                  "pm.collectionVariables.set(\"nextPhoto\", result.data.employee.profile_picture.split(\"/\").pop());",
+                  "pm.test(\"Replacement uses a new filename\", () => pm.expect(pm.collectionVariables.get(\"nextPhoto\")).not.to.eql(pm.collectionVariables.get(\"firstPhoto\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Read replacement photo as owner",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/{{nextPhoto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "{{nextPhoto}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Photo is WebP\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.match(/image\\/webp/i));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Previous photo removed after replacement",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/{{firstPhoto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "{{firstPhoto}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Previous photo unavailable\", () => pm.expect(result.error.code).to.eql(\"PICTURE_NOT_FOUND\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Private photo requires sign-in",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/{{nextPhoto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "{{nextPhoto}}"
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Photo requires sign-in\", () => pm.expect(result.error.code).to.eql(\"TOKEN_REQUIRED\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Private photo unavailable to account B",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/{{nextPhoto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "{{nextPhoto}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Private photo unavailable\", () => pm.expect(result.error.code).to.eql(\"PICTURE_NOT_FOUND\"));"
                 ]
               }
             }
@@ -1535,6 +1858,42 @@
                   "const result = pm.response.json();",
                   "pm.test(\"Database connected\", () => pm.expect(result.database).to.eql(\"connected\"));",
                   "console.log(JSON.stringify(result));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Photo removed when employee is deleted",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/uploads/{{nextPhoto}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "uploads",
+                "{{nextPhoto}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Deleted photo unavailable\", () => pm.expect(result.error.code).to.eql(\"PICTURE_NOT_FOUND\"));"
                 ]
               }
             }

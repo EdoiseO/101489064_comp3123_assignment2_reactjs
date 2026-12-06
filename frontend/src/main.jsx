@@ -1,4 +1,4 @@
-import React from 'react'
+import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -23,6 +23,14 @@ import './styles.css'
 function Layout() {
   const session = useSession()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const main = useRef(null)
+  const previousPath = useRef(pathname)
+  useEffect(() => {
+    if (previousPath.current !== pathname)
+      main.current?.focus({ preventScroll: true })
+    previousPath.current = pathname
+  }, [pathname])
   function logout() {
     clearSession()
     navigate('/login', { replace: true, state: { notice: 'You signed out.' } })
@@ -68,7 +76,7 @@ function Layout() {
           </nav>
         </div>
       </header>
-      <main id="main" tabIndex="-1">
+      <main id="main" ref={main} tabIndex="-1">
         <Outlet />
       </main>
     </>

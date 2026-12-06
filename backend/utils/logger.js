@@ -1,9 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
 
-function createLogger(directory = process.env.LOG_DIR ||
-  (process.env.VERCEL ? path.join(os.tmpdir(), 'assignment2-logs') : path.join(__dirname, '../logs'))) {
+function createLogger(directory = process.env.LOG_DIR || path.join(__dirname, '../logs')) {
   const file = path.join(directory, 'app.jsonl');
   return function log(event, fields = {}) {
     // Only caller-selected metadata is accepted. Never log headers, bodies or raw errors.
@@ -18,7 +16,6 @@ function createLogger(directory = process.env.LOG_DIR ||
     } catch {
       console.error('Local log write failed');
     }
-    if (process.env.VERCEL) console.log(line);
   };
 }
 module.exports = { createLogger };

@@ -51,12 +51,7 @@ export default function EmployeeList() {
   return (
     <section className="wrap">
       <div className="page-head">
-        <div>
-          <h1>Employee directory</h1>
-          <p className="intro">
-            Manage your team’s profiles and contact details.
-          </p>
-        </div>
+        <h1>COMP 3123 Employee Directory</h1>
         <Link className="button primary" to="/employees/add">
           <span aria-hidden="true" className="plus">
             +
@@ -154,9 +149,7 @@ export default function EmployeeList() {
                     </div>
                   </td>
                   <td data-label="Position">{employee.position}</td>
-                  <td data-label="Department">
-                    <span className="dept">{employee.department}</span>
-                  </td>
+                  <td data-label="Department">{employee.department}</td>
                   <td>
                     <div className="row-actions">
                       <Link

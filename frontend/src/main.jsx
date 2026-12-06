@@ -41,40 +41,26 @@ function Layout() {
         Skip to content
       </a>
       <header className="top">
-        <div className="top-inner">
-          <Link
-            className="brand"
-            aria-label="Roster home"
-            to={session ? '/employees' : '/login'}
-          >
-            <span className="brand-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            Roster
-          </Link>
-          <nav aria-label="Main navigation">
-            {session ? (
-              <>
-                <Link to="/employees" className="dir-link">
-                  Directory
-                </Link>
-                <span className="account">{session.user.username}</span>
-                <button className="text-action" onClick={logout}>
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login">Sign in</Link>
-                <Link to="/signup" className="nav-signup">
-                  Create account
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
+        <nav className="top-inner" aria-label="Main navigation">
+          {session ? (
+            <>
+              <Link to="/employees" className="dir-link">
+                Directory
+              </Link>
+              <span className="account">{session.user.username}</span>
+              <button className="text-action" onClick={logout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Sign in</Link>
+              <Link to="/signup" className="nav-signup">
+                Create account
+              </Link>
+            </>
+          )}
+        </nav>
       </header>
       <main id="main" ref={main} tabIndex="-1">
         <Outlet />
@@ -135,7 +121,7 @@ function App() {
           element={
             <section className="wrap narrow">
               <h1>Page not found</h1>
-              <Link to="/">Return to Roster</Link>
+              <Link to="/">Return to the directory</Link>
             </section>
           }
         />

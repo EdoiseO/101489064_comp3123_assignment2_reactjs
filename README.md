@@ -1,4 +1,4 @@
-# Roster
+# COMP 3123 Employee Directory
 
 An employee directory built for COMP3123 Assignment 2. Each signed-in user manages a private set of employee records. The directory supports department and position search, profile photos, and adding, viewing, editing and deleting employees.
 
@@ -15,13 +15,15 @@ docker compose up --build -d --wait
 node scripts/seed.mjs
 ~~~
 
-3. Open [Roster](http://localhost:4173). Compose starts all four services. The optional seed command creates two demo directories for marking. Sign in with either username and password from **marking-accounts.json**. User A starts with four employees and user B with two. You can also create a new account through the signup screen.
+3. Open the [employee directory](http://localhost:4173). Compose starts all four services. The optional seed command creates two demo directories for marking. Sign in with either username and password from **marking-accounts.json**. User A starts with four employees and user B with two. You can also create a new account through the signup screen.
 4. The [health check](http://localhost:4180/health) reports database connectivity. Open the [read-only Mongo Express viewer](http://localhost:4181) with username **viewer** and the generated **VIEWER_PASSWORD** in the root environment file. Choose the **comp3123_assignment2** database.
 5. Run **docker compose down** to stop the stack. Named volumes persist the records, photos and logs across restarts.
 
 ## Architecture
 
 The browser loads the Vite/React production build from Nginx. React Router chooses the screen and a shared Axios client sends HTTP requests to Express. The API verifies the JWT and queries MongoDB through Mongoose. Photo data travels through Express to a private volume. Mongo Express is a local inspection tool. MongoDB has no published host port.
+
+The interface uses custom CSS and locally bundled [Geist](https://vercel.com/font) fonts. The [shadcn/ui typography example](https://ui.shadcn.com/docs/typeset) informed the choice of Geist Sans for interface text and Geist Mono for employee IDs.
 
 | Directory | Contents |
 | --- | --- |

@@ -89,7 +89,7 @@ export function EmployeeDetails() {
                 ['Position', person.position],
                 ['Annual salary (CAD)', salaryLabel(person.salary)],
                 ['Start date', dateLabel(person.date_of_joining)],
-                ['Employee ID', person._id],
+                ['Employee ID', <code>{person._id}</code>],
                 ['Created', dateLabel(person.created_at)],
                 ['Last updated', dateLabel(person.updated_at)],
               ].map(([label, value]) => (

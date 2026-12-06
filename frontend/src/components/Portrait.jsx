@@ -27,10 +27,9 @@ export default function Portrait({ employee, large = false, label }) {
   }, [path])
   const initials =
     (employee.first_name?.[0] || '') + (employee.last_name?.[0] || '')
-  const tone = (employee.first_name?.charCodeAt(0) || 0) % 4
   return (
     <span
-      className={'portrait tone-' + tone + (large ? ' large' : '')}
+      className={large ? 'portrait large' : 'portrait'}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       role={label ? 'img' : undefined}

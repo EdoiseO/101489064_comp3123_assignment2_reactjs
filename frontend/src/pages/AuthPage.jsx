@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { describeError, login, signup } from '../api/client'
 import { saveSession } from '../api/session'
 import useRouteNotice from '../useRouteNotice'
@@ -109,61 +109,43 @@ export default function AuthPage({ registering = false }) {
   }
   return (
     <section className="auth-shell">
-      <div className="auth-art" aria-hidden="true">
-        <div className="art-sun" />
-        <div className="art-band one" />
-        <div className="art-band two" />
-        <div className="art-band three" />
-      </div>
-      <div className="auth-body">
-        <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
-        <p className="intro">
-          {registering
-            ? 'Create a private employee directory for your team.'
-            : 'Open your employee directory.'}
-        </p>
-        <Notice kind="success">{notice}</Notice>
-        <Notice>{problem}</Notice>
-        <form onSubmit={submit} noValidate>
+      <p className="app-name">COMP 3123 Employee Directory</p>
+      <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
+      <Notice kind="success">{notice}</Notice>
+      <Notice>{problem}</Notice>
+      <form onSubmit={submit} noValidate>
+        <Field
+          label={registering ? 'Username' : 'Username or email'}
+          autoComplete="username"
+          autoCapitalize="none"
+          required
+          {...bind('username')}
+        />
+        {registering && (
           <Field
-            label={registering ? 'Username' : 'Username or email'}
-            autoComplete="username"
-            autoCapitalize="none"
+            label="Email"
+            type="email"
+            autoComplete="email"
             required
-            {...bind('username')}
+            {...bind('email')}
           />
-          {registering && (
-            <Field
-              label="Email"
-              type="email"
-              autoComplete="email"
-              required
-              {...bind('email')}
-            />
-          )}
-          <Field
-            label="Password"
-            type="password"
-            autoComplete={registering ? 'new-password' : 'current-password'}
-            required
-            hint={
-              registering
-                ? 'At least 8 characters, including uppercase, lowercase and a number.'
-                : null
-            }
-            {...bind('password')}
-          />
-          <button className="primary full" disabled={busy}>
-            {busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}
-          </button>
-        </form>
-        <p className="auth-switch">
-          {registering ? 'Already have an account? ' : 'New to Roster? '}
-          <Link to={registering ? '/login' : '/signup'}>
-            {registering ? 'Sign in' : 'Create an account'}
-          </Link>
-        </p>
-      </div>
+        )}
+        <Field
+          label="Password"
+          type="password"
+          autoComplete={registering ? 'new-password' : 'current-password'}
+          required
+          hint={
+            registering
+              ? 'At least 8 characters, including uppercase, lowercase and a number.'
+              : null
+          }
+          {...bind('password')}
+        />
+        <button className="primary full" disabled={busy}>
+          {busy ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}
+        </button>
+      </form>
     </section>
   )
 }

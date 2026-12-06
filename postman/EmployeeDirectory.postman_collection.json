@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Roster | COMP3123 Assignment 2",
+    "name": "COMP 3123 Employee Directory",
     "_postman_id": "96667e5d-e400-586b-bc84-6b845f46a922",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Run the full collection against the local app from the repository root. Each run creates two synthetic users with fresh passwords. Auth tokens exist only in runner memory. Select postman/fixtures/profile.png if the desktop app asks for the upload."

@@ -112,6 +112,8 @@ before(async () => {
   process.env.RATE_WINDOW_MS = '900000';
   process.env.TRUST_PROXY_HOPS = '0';
   process.env.LOG_DIR = logDir;
+  process.env.UPLOAD_DIR = path.join(logDir, 'photos');
+  process.env.CORS_ORIGIN = 'http://localhost:4173';
   await connectDatabase(mongo.getUri());
   const app = require('../server');
   ({ server, base } = await listen(app));
@@ -120,6 +122,7 @@ after(async () => {
   if (server) await close(server);
   await mongoose.disconnect();
   if (mongo) await mongo.stop();
+  fs.rmSync(logDir, { recursive: true, force: true });
 });
 
 test('health check and Helmet headers', async () => {
@@ -243,6 +246,73 @@ test('valid but nonexistent IDs return 404', async () => {
     errorIs(await request(method, url, method === 'PUT' ? employee : undefined, tokenA), 404, 'EMPLOYEE_NOT_FOUND');
   }
 });
+test('department and position search is literal, case-insensitive and owner scoped', async () => {
+  const endpoint = '/api/v1/emp/employees/search';
+  for (const [token, id] of [[tokenA, employeeA], [tokenB, employeeB]]) {
+    for (const query of ['department=engiNEER', 'position=veloP', 'department=engi&position=vel']) {
+      const response = await request('GET', endpoint + '?' + query, undefined, token);
+      assert.equal(response.status, 200);
+      assert.deepEqual(response.data.data.employees.map(record => record._id), [id]);
+    }
+  }
+  for (const query of ['department=Design', 'department=Engineering&position=Director', 'position=.']) {
+    const response = await request('GET', endpoint + '?' + query, undefined, tokenA);
+    assert.equal(response.status, 200);
+    assert.deepEqual(response.data.data.employees, []);
+  }
+  errorIs(await request('GET', endpoint, undefined, tokenA), 400, 'VALIDATION_ERROR');
+});
+
+test('photo create, protected read, replacement and deletion stay consistent on disk', async () => {
+  const endpoint = '/api/v1/emp/employees';
+  const png = await require('sharp')({
+    create: { width: 8, height: 8, channels: 3, background: '#3e7162' }
+  }).png().toBuffer();
+  const fields = { ...employee, first_name: 'Photo', email: 'photo@example.test' };
+  function formWith(bytes, type, name) {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(fields)) form.append(key, value);
+    form.append('profile_picture', new Blob([bytes], { type }), name);
+    return form;
+  }
+  const upload = (method, url, form) => fetch(base + url, {
+    method, headers: { Authorization: 'Bearer ' + tokenA }, body: form
+  });
+  const created = await upload('POST', endpoint, formWith(png, 'image/png', 'portrait.png'));
+  assert.equal(created.status, 201);
+  const first = (await created.json()).data.employee;
+  const savedName = url => path.join(process.env.UPLOAD_DIR, path.basename(url));
+  const portrait = await fetch(base + first.profile_picture, { headers: { Authorization: 'Bearer ' + tokenA } });
+  assert.equal(portrait.status, 200);
+  assert.equal(portrait.headers.get('content-type'), 'image/webp');
+  assert.equal((await require('sharp')(Buffer.from(await portrait.arrayBuffer())).metadata()).format, 'webp');
+  assert.equal((await fetch(base + first.profile_picture)).status, 401);
+  assert.equal((await fetch(base + first.profile_picture, { headers: { Authorization: 'Bearer ' + tokenB } })).status, 404);
+  const recordURL = endpoint + '/' + first._id;
+  const rejected = await upload('PUT', recordURL, formWith(Buffer.from('plain text'), 'text/plain', 'notes.txt'));
+  assert.equal(rejected.status, 400);
+  const oversized = await upload('PUT', recordURL, formWith(Buffer.alloc(2 * 1024 * 1024 + 1), 'image/png', 'large.png'));
+  assert.equal(oversized.status, 413);
+  const unchanged = await request('GET', recordURL, undefined, tokenA);
+  assert.equal(unchanged.data.data.employee.profile_picture, first.profile_picture);
+  const replaced = await upload('PUT', recordURL, formWith(png, 'image/png', 'second.png'));
+  assert.equal(replaced.status, 200);
+  const second = (await replaced.json()).data.employee;
+  assert.notEqual(first.profile_picture, second.profile_picture);
+  assert.equal(fs.existsSync(savedName(first.profile_picture)), false);
+  assert.equal(fs.existsSync(savedName(second.profile_picture)), true);
+  assert.equal((await request('DELETE', endpoint + '?eid=' + first._id, undefined, tokenA)).status, 204);
+  assert.equal(fs.existsSync(savedName(second.profile_picture)), false);
+});
+
+test('CORS exposes the retry header only to the configured frontend origin', async () => {
+  const response = await fetch(base + '/health', { headers: { Origin: process.env.CORS_ORIGIN } });
+  assert.equal(response.headers.get('access-control-allow-origin'), process.env.CORS_ORIGIN);
+  assert.match(response.headers.get('access-control-expose-headers'), /Retry-After/i);
+  const other = await fetch(base + '/health', { headers: { Origin: 'http://localhost:7001' } });
+  assert.equal(other.headers.get('access-control-allow-origin'), null);
+});
+
 test('PUT persists changes while retaining the owner', async () => {
   const response = await request('PUT', '/api/v1/emp/employees/' + employeeA, { ...employee, salary: 70000 }, tokenA);
   assert.equal(response.status, 200); assert.equal(response.data.data.employee.salary, 70000);

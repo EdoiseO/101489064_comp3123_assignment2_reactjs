@@ -6,16 +6,45 @@ export default function DeleteDialog({ employee, onClose, onDeleted }) {
   const ref = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => { const dialog = ref.current; dialog.showModal(); return () => dialog.close() }, [])
+  useEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
   async function confirm() {
-    setBusy(true); setError('')
-    try { await deleteEmployee(employee._id); onDeleted(employee) }
-    catch (e) { setError(describeError(e)); setBusy(false) }
+    setBusy(true)
+    setError('')
+    try {
+      await deleteEmployee(employee._id)
+      onDeleted(employee)
+    } catch (e) {
+      setError(describeError(e))
+      setBusy(false)
+    }
   }
-  return <dialog ref={ref} onCancel={event => { event.preventDefault(); if (!busy) onClose() }} aria-labelledby="delete-title">
-    <h2 id="delete-title">Delete employee?</h2>
-    <p>This will permanently remove <strong>{fullName(employee)}</strong> and their profile picture.</p>
-    <Notice>{error}</Notice>
-    <div className="button-row end"><button autoFocus onClick={onClose} disabled={busy}>Cancel</button><button className="danger" onClick={confirm} disabled={busy}>{busy ? 'Deleting…' : 'Delete employee'}</button></div>
-  </dialog>
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!busy) onClose()
+      }}
+      aria-labelledby="delete-title"
+    >
+      <h2 id="delete-title">Delete employee?</h2>
+      <p>
+        This will permanently remove <strong>{fullName(employee)}</strong> and
+        their profile picture.
+      </p>
+      <Notice>{error}</Notice>
+      <div className="button-row end">
+        <button autoFocus onClick={onClose} disabled={busy}>
+          Cancel
+        </button>
+        <button className="danger" onClick={confirm} disabled={busy}>
+          {busy ? 'Deleting…' : 'Delete employee'}
+        </button>
+      </div>
+    </dialog>
+  )
 }

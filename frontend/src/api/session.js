@@ -13,8 +13,14 @@ function subscribe(notify) {
 function decode(raw) {
   try {
     const session = JSON.parse(raw)
-    return typeof session?.token === 'string' && session.token && session.user?.username ? session : null
-  } catch { return null }
+    return typeof session?.token === 'string' &&
+      session.token &&
+      session.user?.username
+      ? session
+      : null
+  } catch {
+    return null
+  }
 }
 export const currentSession = () => decode(localStorage.getItem(key))
 export function useSession() {
@@ -22,7 +28,13 @@ export function useSession() {
   return decode(raw)
 }
 export function saveSession(session) {
-  localStorage.setItem(key, JSON.stringify({ token: session.token, user: { username: session.user.username } }))
+  localStorage.setItem(
+    key,
+    JSON.stringify({
+      token: session.token,
+      user: { username: session.user.username },
+    })
+  )
   sessionStorage.removeItem('roster.expired')
   window.dispatchEvent(new Event(changed))
 }

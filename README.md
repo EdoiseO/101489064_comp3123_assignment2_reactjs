@@ -7,11 +7,11 @@ An employee directory built for COMP3123 Assignment 2. Each signed-in user manag
 Prerequisites: Git, Docker Desktop or Docker Engine with Compose, and Node.js 22.12 or later for the setup and seed scripts. The app runs on your computer.
 
 1. Clone the [assignment repository](https://github.com/EdoiseO/101489064_comp3123_assignment2_reactjs) and open its root directory.
-2. Run the following commands. The setup script creates a private root environment file and two synthetic marking accounts. It preserves existing values on subsequent runs.
+2. For marking, copy the supplied **marking-accounts.json** into the project root before running setup. The setup script preserves an existing account file and generates one when needed. It also creates a private root environment file.
 
 ~~~sh
 node scripts/setup.mjs
-docker compose up --build -d
+docker compose up --build -d --wait
 node scripts/seed.mjs
 ~~~
 

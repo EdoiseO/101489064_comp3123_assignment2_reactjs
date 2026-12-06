@@ -19,7 +19,7 @@ async function list(req, res) {
 async function search(req, res) {
   const filter = { user: req.userId };
   for (const [field, value] of Object.entries(req.validated.query)) {
-    const literal = value.replace(/[.*+?^\x24{}()|[\]\\]/g, '\\$&');
+    const literal = value.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&');
     filter[field] = new RegExp(literal, 'i');
   }
   const employees = await Employee.find(filter).sort({ last_name: 1, first_name: 1, _id: 1 });

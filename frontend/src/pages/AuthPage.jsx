@@ -14,6 +14,7 @@ export default function AuthPage({ registering = false }) {
     event.preventDefault()
     const issues = {}, name = values.username.trim(), email = values.email.trim()
     if (!name) issues.username = registering ? 'Enter a username.' : 'Enter your username or email.'
+    if (!registering && name.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name)) issues.username = 'Enter a valid email address.'
     if (registering && !/^[a-z0-9_-]{3,30}$/i.test(name)) issues.username = 'Use 3–30 letters, numbers, hyphens or underscores.'
     if (registering && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) issues.email = 'Enter a valid email address.'
     if (!values.password) issues.password = 'Enter your password.'

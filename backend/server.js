@@ -70,13 +70,19 @@ app.get('/', (req, res) => {
 });
 
 // Exported apps also need a connection when hosted. The connection is reused.
-app.use(['/api', '/health', '/uploads'], async (req, res, next) => {
+app.use(['/api', '/uploads'], async (req, res, next) => {
   await connectDatabase();
   next();
 });
 
-app.get('/health', (req, res) => {
-  const connected = mongoose.connection.readyState === 1;
+app.get('/health', async (req, res) => {
+  let connected = false;
+  try {
+    await connectDatabase();
+    connected = mongoose.connection.readyState === 1;
+  } catch {
+    req.log('health_database_unavailable', { requestId: req.requestId, status: 503 });
+  }
   res.status(connected ? 200 : 503).json({
     status: connected ? 'ok' : 'degraded',
     database: connected ? 'connected' : 'disconnected',

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { describeError, saveEmployee } from '../api/client'
 import { Field, fullName, Notice } from './Fields'
 import Portrait from './Portrait'
+import Input from './ui/Input'
 
 const blank = {
   first_name: '',
@@ -130,14 +131,19 @@ export default function EmployeeForm({ employee }) {
   })
   const cancel = employee ? '/employees/' + employee._id : '/employees'
   return (
-    <section className="wrap narrow">
+    <section className="wrap narrow employee-form-page">
       <Link className="back-link" to="/employees">
         ← Employee directory
       </Link>
       <h1>{employee ? 'Edit employee' : 'Add employee'}</h1>
       <form className="panel record-form" noValidate onSubmit={submit}>
-        <div className="form-section">
-          <h2>Profile picture</h2>
+        <section
+          className="form-section picture-section"
+          aria-labelledby="photo-title"
+        >
+          <h2 id="photo-title">
+            Profile picture <span className="optional">Optional</span>
+          </h2>
           <div className="photo-control">
             {preview ? (
               <img
@@ -156,11 +162,11 @@ export default function EmployeeForm({ employee }) {
                 }
               />
             )}
-            <div>
-              <label className="file-label" htmlFor="picture">
+            <div className="file-field">
+              <label className="sr-only" htmlFor="picture">
                 Choose a picture
               </label>
-              <input
+              <Input
                 className="file-input"
                 id="picture"
                 type="file"
@@ -173,7 +179,7 @@ export default function EmployeeForm({ employee }) {
                 onChange={(e) => selectFile(e.target.files[0])}
               />
               <small id="picture-help" className="muted">
-                Optional · JPEG, PNG or WebP · up to 2 MB
+                JPEG, PNG or WebP, up to 2 MB.
               </small>
               {(file || fileError) && (
                 <button
@@ -190,13 +196,20 @@ export default function EmployeeForm({ employee }) {
             </div>
           </div>
           <Notice id="picture-error">{fileError}</Notice>
-        </div>
-        <div className="form-section">
-          <h2>Employee information</h2>
+        </section>
+        <section className="form-section" aria-labelledby="contact-title">
+          <h2 id="contact-title">Personal details</h2>
           <div className="form-grid">
             <Field {...bind('first_name')} maxLength={100} />
             <Field {...bind('last_name')} maxLength={100} />
-            <Field {...bind('email')} type="email" maxLength={254} />
+            <div className="wide-field">
+              <Field {...bind('email')} type="email" maxLength={254} />
+            </div>
+          </div>
+        </section>
+        <section className="form-section" aria-labelledby="employment-title">
+          <h2 id="employment-title">Employment</h2>
+          <div className="form-grid">
             <Field {...bind('department')} maxLength={100} />
             <Field {...bind('position')} maxLength={100} />
             <Field
@@ -208,7 +221,7 @@ export default function EmployeeForm({ employee }) {
             />
             <Field {...bind('date_of_joining')} type="date" />
           </div>
-        </div>
+        </section>
         <Notice>{problem}</Notice>
         <div className="form-footer">
           <Link className="button" to={cancel}>

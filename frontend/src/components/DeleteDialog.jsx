@@ -2,19 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { deleteEmployee, describeError } from '../api/client'
 import { fullName, Notice } from './Fields'
 
-export default function DeleteDialog({ employee, onClose, onDeleted }) {
+export default function DeleteDialog({
+  employee,
+  onClose,
+  onDeleted,
+  returnFocus,
+}) {
   const ref = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     const dialog = ref.current
-    const opener = document.activeElement
+    const opener = returnFocus || document.activeElement
     dialog.showModal()
     return () => {
       dialog.close()
       if (opener?.isConnected) opener.focus()
     }
-  }, [])
+  }, [returnFocus])
   async function confirm() {
     setBusy(true)
     setError('')

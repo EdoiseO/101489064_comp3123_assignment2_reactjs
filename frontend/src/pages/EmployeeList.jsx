@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import useRouteNotice from '../useRouteNotice'
 import { describeError, getEmployees } from '../api/client'
 import { Field, fullName, Notice } from '../components/Fields'
-import Portrait from '../components/Portrait'
+import EmployeeTable from '../components/EmployeeTable'
 import DeleteDialog from '../components/DeleteDialog'
 
 export default function EmployeeList() {
@@ -17,6 +17,7 @@ export default function EmployeeList() {
   const [notice, setNotice] = useRouteNotice()
   const [deleting, setDeleting] = useState(null)
   const [version, setVersion] = useState(0)
+  const deleteTrigger = useRef(null)
   useEffect(() => {
     setDraft({ department, position })
   }, [department, position])
@@ -41,24 +42,22 @@ export default function EmployeeList() {
   }, [department, position, version])
   function search(e) {
     e.preventDefault()
-    const query = {}
+    const query = new URLSearchParams()
+    if (params.has('size')) query.set('size', params.get('size'))
     for (const [key, value] of Object.entries(draft))
-      if (value.trim()) query[key] = value.trim()
+      if (value.trim()) query.set(key, value.trim())
     setParams(query)
+    setNotice('')
+  }
+  function clearSearch() {
+    setDraft({ department: '', position: '' })
+    setParams(params.has('size') ? { size: params.get('size') } : {})
     setNotice('')
   }
   const filtered = Boolean(department || position)
   return (
     <section className="wrap">
-      <div className="page-head">
-        <h1>COMP 3123 Employee Directory</h1>
-        <Link className="button primary" to="/employees/add">
-          <span aria-hidden="true" className="plus">
-            +
-          </span>
-          Add employee
-        </Link>
-      </div>
+      <h1>COMP 3123 Employee Directory</h1>
       <Notice kind="success">{notice}</Notice>
       <form className="filters" onSubmit={search} aria-label="Search employees">
         <Field
@@ -78,29 +77,13 @@ export default function EmployeeList() {
         <div className="filter-actions">
           <button className="secondary">Search</button>
           {(filtered || draft.department || draft.position) && (
-            <button
-              type="button"
-              className="text-action"
-              onClick={() => {
-                setDraft({ department: '', position: '' })
-                setParams({})
-                setNotice('')
-              }}
-            >
+            <button type="button" className="text-action" onClick={clearSearch}>
               Clear
             </button>
           )}
         </div>
       </form>
       <div className="panel directory-panel">
-        <div className="panel-head">
-          <h2>{filtered ? 'Search results' : 'All employees'}</h2>
-          <span className="count" role="status">
-            {!loading &&
-              !error &&
-              rows.length + (rows.length === 1 ? ' employee' : ' employees')}
-          </span>
-        </div>
         {loading ? (
           <p className="empty" role="status">
             Loading employees…
@@ -112,76 +95,34 @@ export default function EmployeeList() {
           </div>
         ) : !rows.length ? (
           <div className="empty">
-            <h3>
+            <span className="sr-only" role="status">
+              0 employees
+            </span>
+            <h2>
               {filtered
                 ? 'No employees match this search.'
                 : 'No employees yet.'}
-            </h3>
+            </h2>
             {filtered ? (
-              <button onClick={() => setParams({})}>Clear search</button>
+              <button onClick={clearSearch}>Clear search</button>
             ) : (
               <Link to="/employees/add">Add your first employee</Link>
             )}
           </div>
         ) : (
-          <table className="employee-table">
-            <thead>
-              <tr>
-                <th scope="col">Employee</th>
-                <th scope="col">Position</th>
-                <th scope="col">Department</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((employee) => (
-                <tr key={employee._id}>
-                  <td className="person-cell">
-                    <Portrait employee={employee} />
-                    <div>
-                      <Link
-                        className="person-name"
-                        to={'/employees/' + employee._id}
-                      >
-                        {fullName(employee)}
-                      </Link>
-                      <span className="person-email">{employee.email}</span>
-                    </div>
-                  </td>
-                  <td data-label="Position">{employee.position}</td>
-                  <td data-label="Department">{employee.department}</td>
-                  <td>
-                    <div className="row-actions">
-                      <Link
-                        to={'/employees/' + employee._id}
-                        aria-label={'View ' + fullName(employee)}
-                      >
-                        View
-                      </Link>
-                      <Link
-                        to={'/employees/' + employee._id + '/edit'}
-                        aria-label={'Edit ' + fullName(employee)}
-                      >
-                        Edit
-                      </Link>
-                      <button
-                        className="text-danger"
-                        aria-label={'Delete ' + fullName(employee)}
-                        onClick={() => setDeleting(employee)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <EmployeeTable
+            rows={rows}
+            onDelete={(employee, trigger) => {
+              deleteTrigger.current = trigger
+              setDeleting(employee)
+            }}
+          />
         )}
       </div>
       {deleting && (
         <DeleteDialog
           employee={deleting}
+          returnFocus={deleteTrigger.current}
           onClose={() => setDeleting(null)}
           onDeleted={(employee) => {
             setDeleting(null)

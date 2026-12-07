@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -12,13 +12,15 @@ import {
 } from 'react-router-dom'
 import { useSession, clearSession } from './api/session'
 import AuthPage from './pages/AuthPage'
-import EmployeeList from './pages/EmployeeList'
+import AppNavigation from './components/AppNavigation'
 import {
   AddEmployee,
   EmployeeDetails,
   EditEmployee,
 } from './pages/EmployeeRecord'
 import './styles.css'
+
+const EmployeeList = lazy(() => import('./pages/EmployeeList'))
 
 function Layout() {
   const session = useSession()
@@ -40,28 +42,7 @@ function Layout() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="top">
-        <nav className="top-inner" aria-label="Main navigation">
-          {session ? (
-            <>
-              <Link to="/employees" className="dir-link">
-                Directory
-              </Link>
-              <span className="account">{session.user.username}</span>
-              <button className="text-action" onClick={logout}>
-                Sign out
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Sign in</Link>
-              <Link to="/signup" className="nav-signup">
-                Create account
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
+      <AppNavigation session={session} onLogout={logout} />
       <main id="main" ref={main} tabIndex="-1">
         <Outlet />
       </main>
@@ -111,7 +92,20 @@ function App() {
           }
         />
         <Route element={<Private />}>
-          <Route path="employees" element={<EmployeeList />} />
+          <Route
+            path="employees"
+            element={
+              <Suspense
+                fallback={
+                  <p className="wrap" role="status">
+                    Loading directory…
+                  </p>
+                }
+              >
+                <EmployeeList />
+              </Suspense>
+            }
+          />
           <Route path="employees/add" element={<AddEmployee />} />
           <Route path="employees/:id" element={<EmployeeDetails />} />
           <Route path="employees/:id/edit" element={<EditEmployee />} />

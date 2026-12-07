@@ -23,7 +23,7 @@ node scripts/seed.mjs
 
 The browser loads the Vite/React production build from Nginx. React Router chooses the screen and a shared Axios client sends HTTP requests to Express. The API verifies the JWT and queries MongoDB through Mongoose. Photo data travels through Express to a private volume. Mongo Express is a local inspection tool. MongoDB has no published host port.
 
-The interface uses custom CSS and locally bundled [Geist](https://vercel.com/font) fonts. The [shadcn/ui typography example](https://ui.shadcn.com/docs/typeset) informed the choice of Geist Sans for interface text and Geist Mono for employee IDs.
+The navigation, employee table, pagination links and file picker adapt the [shadcn/ui Base components](https://ui.shadcn.com/docs/components/base/navigation-menu) to React Router and the project's CSS. The [Data Table guide](https://ui.shadcn.com/docs/components/base/data-table) informed the TanStack Table v9 sorting and pagination. Department and position search still runs on the API. The [file input](https://ui.shadcn.com/docs/components/base/input#file) shows a local preview before saving. [Geist](https://vercel.com/font) is bundled locally, following the [shadcn/ui typography example](https://ui.shadcn.com/docs/typeset).
 
 | Directory | Contents |
 | --- | --- |

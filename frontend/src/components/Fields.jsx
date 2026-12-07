@@ -1,11 +1,12 @@
 import { useId } from 'react'
+import Input from './ui/Input'
 
 export function Field({ label, error, hint, ...props }) {
   const id = useId()
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input
+      <Input
         {...props}
         id={id}
         aria-invalid={error ? true : undefined}
